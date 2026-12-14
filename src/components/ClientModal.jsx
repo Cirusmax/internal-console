@@ -46,7 +46,7 @@ export function ClientModal({ client, onSave, onClose, onGenerateContract }) {
             <button type="submit" className="btn btn--ghost" disabled={saving}>
               {saving ? "Salvando..." : "Salvar"}
             </button>
-            {onGenerateContract && <button type="submit" value="contract" className="btn btn--primary">Salvar e gerar contrato</button>}
+            {onGenerateContract && <button type="submit" value="contract" className="btn btn--primary">Salvar e gerar documentos</button>}
           </div>
           </fieldset>
         </form>

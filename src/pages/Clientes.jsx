@@ -5,6 +5,7 @@ import { ClientModal } from "../components/ClientModal";
 import { ChargeModal } from "../components/ChargeModal";
 import { ClientActionModal } from "../components/ClientActionModal";
 import { EditServiceModal } from "../components/EditServiceModal";
+import { ClientDocumentsModal } from "../components/ClientDocumentsModal";
 import { ContractModal } from "../components/ContractModal";
 import { formatCpf } from "../lib/clientProfile";
 import { EditIcon } from "../components/EditIcon";
@@ -36,6 +37,7 @@ export function Clientes() {
   const [chargeModalOpen, setChargeModalOpen] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
   const [editingService, setEditingService] = useState(null);
+  const [documentClient, setDocumentClient] = useState(null);
   const [contractClient, setContractClient] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [view, setView] = useState("active");
@@ -219,7 +221,7 @@ export function Clientes() {
                     {contracts.some((contract) => contract.client_id === client.id) && " · contrato gerado"}
                   </span>
                   <button className="icon-btn" aria-label="Editar cadastro" title="Editar cadastro" disabled={busyId !== null} onClick={(event) => { event.preventDefault(); event.stopPropagation(); setEditingClient(client); setClientModalOpen(true); }}><EditIcon /></button>
-                  <button className="btn btn--ghost btn--sm" disabled={busyId !== null} onClick={(event) => { event.preventDefault(); event.stopPropagation(); setContractClient(client); }}>Gerar contrato</button>
+                  <button className="btn btn--ghost btn--sm" disabled={busyId !== null} onClick={(event) => { event.preventDefault(); event.stopPropagation(); setDocumentClient(client); }}>Gerar documentos</button>
                   <button
                     className="btn btn--ghost btn--sm"
                     onClick={(event) => handleArchive(event, client)}
@@ -361,15 +363,19 @@ export function Clientes() {
           );
         })}
 
-      {clientModalOpen && <ClientModal client={editingClient} onSave={handleSaveClient} onClose={() => setClientModalOpen(false)} onGenerateContract={setContractClient} />}
+      {clientModalOpen && <ClientModal client={editingClient} onSave={handleSaveClient} onClose={() => setClientModalOpen(false)} onGenerateContract={setDocumentClient} />}
 
       {chargeModalOpen && (
         <ChargeModal clients={activeClients} onCreateClient={addClient} onSave={handleSaveCharge} onClose={() => setChargeModalOpen(false)} />
       )}
       {editingService && <EditServiceModal charge={editingService} onSave={updateChargeDescription} onClose={() => setEditingService(null)} />}
+      {documentClient && <ClientDocumentsModal client={clients.find((c) => c.id === documentClient.id) ?? documentClient}
+        onClose={() => setDocumentClient(null)} onContract={(client) => { setDocumentClient(null); setContractClient(client); }}
+        onEditClient={() => { setEditingClient(documentClient); setDocumentClient(null); setContractClient(null); setClientModalOpen(true); }} />}
       {contractClient && <ContractModal client={clients.find((client) => client.id === contractClient.id) ?? contractClient}
         onEnsureCharge={ensureContractCharge}
         onRecordContract={recordContract}
+        onOtherDocuments={() => setDocumentClient(contractClient)}
         charges={Array.from(chargesByClient.get(contractClient.id)?.values() ?? [])} onClose={() => setContractClient(null)}
         onEditClient={() => { setEditingClient(clients.find((client) => client.id === contractClient.id) ?? contractClient); setContractClient(null); setClientModalOpen(true); }} />}
       {confirmation && <ClientActionModal {...confirmation} error={actionError} busy={busyId !== null} onClose={() => { setConfirmation(null); setActionError(null); }} />}

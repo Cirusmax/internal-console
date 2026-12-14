@@ -3,7 +3,7 @@ import { FormDialog } from "./FormDialog";
 import { currentContractDate } from "../lib/contractData";
 import { parseClientProfile } from "../lib/clientProfile";
 
-export function ContractModal({ client, charges, onClose, onEditClient, onEnsureCharge, onRecordContract }) {
+export function ContractModal({ client, charges, onClose, onEditClient, onEnsureCharge, onRecordContract, onOtherDocuments }) {
   const [form, setForm] = useState({ kind: "", description: "", feeMode: "fixed", amount: "", successPercent: "", paymentMode: "signature", paymentStatus: "pending", count: 1, firstDueDate: currentContractDate(), entry: "", entryDate: currentContractDate(), city: "São João del-Rei/MG", date: currentContractDate() });
   const [busy, setBusy] = useState(false); const [error, setError] = useState(null);
   const [sourceChargeId, setSourceChargeId] = useState("");
@@ -39,6 +39,7 @@ export function ContractModal({ client, charges, onClose, onEditClient, onEnsure
   };
   return <FormDialog title="Gerar contrato" busy={busy} onClose={onClose}>
     <p>{client.name}</p>
+    {onOtherDocuments && <button type="button" className="btn btn--ghost btn--sm" disabled={busy} onClick={onOtherDocuments}>Procuração ou declaração</button>}
     {profileError ? <><div className="form-error">Complete o cadastro antes de gerar o contrato: {profileError}</div><button className="btn btn--primary" onClick={onEditClient}>Completar cadastro</button></> :
     <form onSubmit={generate}><fieldset className="form-fields" disabled={busy}>
       {error && <div role="alert" className="form-error">{error}</div>}
